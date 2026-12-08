@@ -232,6 +232,8 @@ const Sound = {
       const song = SONGS[id] || SONGS.vals;
       const ctx = this.ensure(), t0 = ctx.currentTime + 0.08, beat = song.beat;
       const out = ctx.createGain(); out.gain.value = 0.9; out.connect(ctx.destination); this.themeOut = out;
+      /* duración máxima: el eco se apaga suave antes del límite */
+      if (song.max) { out.gain.setValueAtTime(0.9, t0 + song.max - 0.7); out.gain.linearRampToValueAtTime(0.0001, t0 + song.max); }
       /* eco de salón de piedra: respuesta de impulso hecha con ruido que se apaga */
       const verb = ctx.createConvolver(), len = ctx.sampleRate * (song.room || 2.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
       for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
@@ -280,16 +282,16 @@ const Sound = {
 
 /* ---- las melodías ---- */
 const SONGS = {
-  /* vals de bienvenida, re menor: la misma familia que el primero, con una segunda frase que sube y un final que se queda flotando */
+  /* tono mágico de bienvenida (menos de 3 s): cuatro notas de celesta que suben, un giro cromático,
+     un re que se queda brillando sobre su acorde y un destello de estrellas. Pieza original. */
   vals: {
-    beat: 0.36, wet: 0.4, room: 3,
+    beat: 0.16, wet: 0.38, room: 1.8, max: 2.95,
     parts: [
-      ['bell', 0.2, [[69, 1], [74, 1], [77, 1], [76, 1], [74, 1], [81, 1], [82, 1], [81, 1], [79, 1], [77, 2], [76, 1],
-        [77, 1], [81, 1], [86, 1], [85, 1.5], [82, 0.5], [81, 1], [79, 1], [76, 1], [73, 1], [74, 3]]],
-      ['bass', 0.09, [[50, 3], [45, 3], [43, 3], [45, 3], [50, 3], [45, 3], [45, 3], [50, 4]]],
-      ['harp', 0.03, [[62, 65], [62, 65], [58, 62], [61, 64], [62, 65], [61, 64], [61, 67], [62, 65]].flatMap((c) => [[null, 1], [c, 1], [c, 1]])],
-      ['pad', 0.018, [[[57, 62, 65], 6], [[55, 58, 62], 3], [[57, 61, 64], 3], [[57, 62, 65], 3], [[57, 61, 64], 6], [[57, 62, 65], 4]]],
-      ['bell', 0.08, [[null, 24], [86, 0.22], [89, 0.22], [93, 0.22], [98, 0.22], [101, 2]]],
+      ['bell', 0.21, [[81, 1], [86, 1], [89, 1], [88, 1.5], [85, 0.5], [86, 5]]],
+      ['bell', 0.075, [[null, 6], [93, 0.5], [98, 0.5], [101, 2]]],
+      ['harp', 0.04, [[null, 5], [[62, 65, 69], 4]]],
+      ['pad', 0.016, [[null, 5], [[57, 62, 65], 6]]],
+      ['bass', 0.09, [[null, 5], [50, 6]]],
     ],
   },
 };

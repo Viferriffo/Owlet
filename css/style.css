@@ -90,7 +90,7 @@ a { color: var(--gold); }
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
 }
 .brand { display: flex; align-items: center; gap: 9px; font-family: var(--head); font-size: 0.74rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
-.sigil { width: 24px; height: 24px; color: var(--gold); filter: drop-shadow(0 0 6px rgba(232, 131, 58, 0.5)); }
+.sigil { width: 26px; height: 26px; border-radius: 7px; color: var(--gold); filter: drop-shadow(0 0 6px rgba(232, 131, 58, 0.5)); }
 .embers-pill {
   display: flex; align-items: center; gap: 7px; cursor: pointer;
   font-family: var(--head); font-size: 0.82rem; color: var(--gold-bright);

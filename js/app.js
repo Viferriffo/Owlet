@@ -163,7 +163,7 @@ function vLechuceria() {
   h += `<div class="section-head"><h2>Bienvenida</h2><p>Lo que ves al abrir la app</p></div>
     <section class="card plain"><ul class="habit-edit">
       <li><span>La lechuza al entrar<small>Animación de bienvenida</small></span><button class="toggle ${S.intro !== false ? 'on' : ''}" data-action="intro-toggle" data-id="intro" aria-label="Activar"><i></i></button></li>
-      <li><span>El vals de Owlet<small>Música al tocar «Entrar»</small></span><button class="toggle ${S.introMusic !== false ? 'on' : ''}" data-action="intro-toggle" data-id="introMusic" aria-label="Activar"><i></i></button></li>
+      <li><span>El tono de Owlet<small>Suena al tocar «Entrar»</small></span><button class="toggle ${S.introMusic !== false ? 'on' : ''}" data-action="intro-toggle" data-id="introMusic" aria-label="Activar"><i></i></button></li>
     </ul></section>`;
   const bk = S.lastBackup, stale = daysSince(bk) >= 14;
   h += `<div class="section-head"><h2>Tus datos</h2><p>Viven solo en este dispositivo</p></div>
@@ -208,7 +208,7 @@ function renderTop() {
   const nm = nowMin(), n = owlsToday().filter((w) => toMin(w.time) >= nm).length;
   $('#top-owls').innerHTML = `${ICON.owl}<b>${n}</b>`;
 }
-const crestBrand = () => '<svg class="sigil" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 4h22v11c0 7-5 11-11 13C10 26 5 22 5 15z" fill="#5a1a24" stroke="currentColor" stroke-width="1.2"/><path d="M9 21L20 10" stroke="#ecd08e" stroke-width="1.6" stroke-linecap="round"/><path d="M22 6.5l.8 2 2 .7-2 .7-.8 2-.8-2-2-.7 2-.7z" fill="#ecd08e"/></svg>';
+const crestBrand = () => '<img class="sigil" src="icons/icon.svg?v=2" alt="" aria-hidden="true">';
 function go(v) { view = v; secId = null; render(); window.scrollTo(0, 0); }
 function goSec(id) { if (!SEC[id]) return; view = 'sec'; secId = id; UI.quad = ''; render(); window.scrollTo(0, 0); }
 const commit = () => { save(); render(); };
