@@ -282,16 +282,16 @@ const Sound = {
 
 /* ---- las melodías ---- */
 const SONGS = {
-  /* tono mágico de bienvenida (menos de 3 s): cuatro notas de celesta que suben, un giro cromático,
-     un re que se queda brillando sobre su acorde y un destello de estrellas. Pieza original. */
+  /* tono mágico de bienvenida (3 s, tempo tranquilo): celesta en mi menor, compás de tres,
+     una bajada con giro cromático (re# → mi) y un mi que queda brillando. Pieza original. */
   vals: {
-    beat: 0.16, wet: 0.38, room: 1.8, max: 2.95,
+    beat: 0.38, wet: 0.42, room: 2.2, max: 3,
     parts: [
-      ['bell', 0.21, [[81, 1], [86, 1], [89, 1], [88, 1.5], [85, 0.5], [86, 5]]],
-      ['bell', 0.075, [[null, 6], [93, 0.5], [98, 0.5], [101, 2]]],
-      ['harp', 0.04, [[null, 5], [[62, 65, 69], 4]]],
-      ['pad', 0.016, [[null, 5], [[57, 62, 65], 6]]],
-      ['bass', 0.09, [[null, 5], [50, 6]]],
+      ['bell', 0.21, [[76, 1], [83, 1], [81, 0.5], [79, 0.5], [78, 0.5], [79, 0.5], [75, 1], [76, 3]]],
+      ['bell', 0.06, [[null, 5.5], [88, 0.33], [91, 0.33], [95, 2]]],
+      ['harp', 0.035, [[null, 1], [[64, 67], 1], [[64, 69], 1], [[63, 66], 1], [[63, 69], 1], [[64, 67, 71], 3]]],
+      ['pad', 0.014, [[[59, 64, 67], 2], [[57, 60, 64], 1], [[59, 63, 66], 2], [[59, 64, 67], 3]]],
+      ['bass', 0.085, [[52, 2], [45, 1], [47, 2], [40, 3]]],
     ],
   },
 };
