@@ -1,7 +1,7 @@
 /* Service worker: permite usar la app sin conexión.
    Archivos propios: primero la red (para recibir mejoras al tiro), si no hay conexión, la copia guardada.
    Tipografías: primero la copia guardada. */
-const CACHE = 'owlet-v4';
+const CACHE = 'owlet-v5';
 const SHELL = [
   './',
   './index.html',
