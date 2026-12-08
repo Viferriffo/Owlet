@@ -163,7 +163,7 @@ function vLechuceria() {
   h += `<div class="section-head"><h2>Bienvenida</h2><p>Lo que ves al abrir la app</p></div>
     <section class="card plain"><ul class="habit-edit">
       <li><span>La lechuza al entrar<small>Animación de bienvenida</small></span><button class="toggle ${S.intro !== false ? 'on' : ''}" data-action="intro-toggle" data-id="intro" aria-label="Activar"><i></i></button></li>
-      <li><span>El tono de Owlet<small>La lechuza ulula y suena la melodía al tocar «Entrar»</small></span><button class="toggle ${S.introMusic !== false ? 'on' : ''}" data-action="intro-toggle" data-id="introMusic" aria-label="Activar"><i></i></button></li>
+      <li><span>El ulular de la lechuza<small>Suena al tocar «Entrar»</small></span><button class="toggle ${S.introMusic !== false ? 'on' : ''}" data-action="intro-toggle" data-id="introMusic" aria-label="Activar"><i></i></button></li>
     </ul></section>`;
   const bk = S.lastBackup, stale = daysSince(bk) >= 14;
   h += `<div class="section-head"><h2>Tus datos</h2><p>Viven solo en este dispositivo</p></div>
@@ -809,7 +809,7 @@ function showIntro() {
 }
 ACTIONS['intro-enter'] = () => {
   const el = $('#intro'); if (el.classList.contains('open')) return;
-  if (S.introMusic !== false) { Sound.hoot(); Sound.theme('vals', 0.85); }
+  if (S.introMusic !== false) Sound.hoot();
   el.querySelector('.intro-sparks').innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--a:${(i / 28) * 360}deg;--r:${90 + (i % 4) * 40}px;animation-delay:${(i % 6) * 0.04}s"></i>`).join('');
   el.classList.add('open');
   setTimeout(() => el.classList.add('fade'), 1500);
