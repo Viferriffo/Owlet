@@ -85,18 +85,21 @@ const blank = () => ({
   hob: { projects: [], practice: [] },
   casa: { chores: DEFAULT_CHORES.map(([name, every]) => ({ id: uid(), name, every, last: null })) },
 });
+/* completa lo que falte con los valores por defecto (sirve al cargar y al restaurar un respaldo) */
+function normalize(s) {
+  const b = blank();
+  for (const k of Object.keys(b)) {
+    if (s[k] === undefined || s[k] === null) s[k] = b[k];
+    else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) s[k] = Object.assign(b[k], s[k]);
+  }
+  const old = addDays(dayKey(), -40);
+  for (const k of Object.keys(s.checks)) if (k < old) delete s.checks[k];
+  return s;
+}
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return blank();
-    const s = JSON.parse(raw), b = blank();
-    for (const k of Object.keys(b)) {
-      if (s[k] === undefined || s[k] === null) s[k] = b[k];
-      else if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) s[k] = Object.assign(b[k], s[k]);
-    }
-    const old = addDays(dayKey(), -40);
-    for (const k of Object.keys(s.checks)) if (k < old) delete s.checks[k];
-    return s;
+    return raw ? normalize(JSON.parse(raw)) : blank();
   } catch { return blank(); }
 }
 let S = load();

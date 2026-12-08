@@ -165,6 +165,15 @@ function vLechuceria() {
       <li><span>La lechuza al entrar<small>Animación de bienvenida</small></span><button class="toggle ${S.intro !== false ? 'on' : ''}" data-action="intro-toggle" data-id="intro" aria-label="Activar"><i></i></button></li>
       <li><span>El vals de Owlet<small>Música al tocar «Entrar»</small></span><button class="toggle ${S.introMusic !== false ? 'on' : ''}" data-action="intro-toggle" data-id="introMusic" aria-label="Activar"><i></i></button></li>
     </ul></section>`;
+  const bk = S.lastBackup, stale = daysSince(bk) >= 14;
+  h += `<div class="section-head"><h2>Tus datos</h2><p>Viven solo en este dispositivo</p></div>
+    <section class="card plain data-card">
+      <p class="fell">Último respaldo: <b class="${stale ? 'warn' : ''}">${ago(bk)}</b>${stale ? ' · conviene hacer uno' : ''}</p>
+      <div class="data-btns"><button class="btn btn-gold" data-action="backup">Descargar respaldo</button>
+      <label class="btn">Restaurar respaldo<input type="file" id="restore-file" accept=".json,application/json" hidden></label></div>
+      <p class="muted small fell">Guarda el archivo en iCloud, Drive o donde quieras. Con él recuperas todo en este u otro teléfono.</p>
+      <p class="muted small fell">${persisted ? '🔒 Guardado protegido: el navegador no borrará tus datos aunque falte espacio.' : 'El navegador podría limpiar los datos si el teléfono se queda sin espacio. Un respaldo de vez en cuando te cuida.'}</p>
+    </section>`;
   if (deferredInstall) h += '<button class="btn btn-gold btn-block" data-action="install">Instalar Owlet en este dispositivo</button>';
   return h;
 }
@@ -719,7 +728,37 @@ document.addEventListener('submit', (e) => {
   e.preventDefault();
   FORMS[f.dataset.form]?.(f, new FormData(f), e.submitter);
 });
-document.addEventListener('change', (e) => { const f = e.target.closest('form[data-auto]'); if (f) f.requestSubmit(); });
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'restore-file') { const file = e.target.files[0]; e.target.value = ''; if (file) restoreBackup(file); return; }
+  const f = e.target.closest('form[data-auto]'); if (f) f.requestSubmit();
+});
+
+/* ---------- respaldo: un archivo con todo, para guardarlo fuera del teléfono ---------- */
+ACTIONS.backup = () => {
+  const now = Date.now(), name = `owlet-respaldo-${dayKey()}.json`;
+  const body = JSON.stringify({ app: 'owlet', version: 1, at: now, state: { ...S, timer: null } }, null, 1);
+  const done = () => { S.lastBackup = now; keepScrollRender(); toast('Respaldo listo. Guárdalo en un lugar seguro.'); };
+  const file = new File([body], name, { type: 'application/json' });
+  /* en el celular, la hoja de compartir deja guardarlo en Archivos, iCloud o Drive */
+  if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
+    navigator.share({ files: [file], title: 'Respaldo de Owlet' }).then(done).catch((err) => { if (err.name !== 'AbortError') download(); });
+  } else download();
+  function download() {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); done();
+  }
+};
+async function restoreBackup(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { return toast('Ese archivo no es un respaldo de Owlet.'); }
+  const state = data && data.app === 'owlet' ? data.state : data;
+  if (!state || !Array.isArray(state.tasks)) return toast('Ese archivo no es un respaldo de Owlet.');
+  const when = data.at ? new Date(data.at).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }) : 'sin fecha';
+  const ok = await ask(`¿Restaurar el respaldo del ${when}?`, `Trae ${state.tasks.length} tareas y todo lo demás del archivo. Lo que hay ahora en este dispositivo se reemplaza.`, 'Restaurar', true);
+  if (!ok) return;
+  S = normalize(state); S.timer = null; S.lastBackup = data.at || S.lastBackup;
+  save(); render(); window.scrollTo(0, 0); toast('Respaldo restaurado. Todo volvió a su lugar.');
+}
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (sheetOpen()) return closeSheet();
@@ -780,6 +819,13 @@ ACTIONS['intro-toggle'] = (k) => { S[k] = S[k] === false; keepScrollRender(); };
 
 /* ================= arranque ================= */
 let deferredInstall = null;
+/* pedimos al navegador que no borre los datos aunque falte espacio */
+let persisted = false;
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persisted().then((p) => p || navigator.storage.persist()).then((p) => {
+    persisted = !!p; if (view === 'lechuceria') keepScrollRender();
+  }).catch(() => {});
+}
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; if (view === 'lechuceria') render(); });
 
 if ('serviceWorker' in navigator) {

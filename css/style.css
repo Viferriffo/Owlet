@@ -841,3 +841,9 @@ body.staged { overflow: hidden; }
 @keyframes glowup { 50% { text-shadow: 0 0 50px rgba(255, 220, 140, 0.95), 0 0 90px rgba(232, 131, 58, 0.6); transform: scale(1.06); } }
 .intro.open .intro-go { opacity: 0 !important; transition: opacity 0.3s; animation: none; }
 
+
+/* tus datos: respaldo */
+.data-card .data-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 10px; }
+.data-card .data-btns .btn { margin: 0; text-align: center; cursor: pointer; }
+.data-card b.warn { color: #e8833a; }
+.data-card p + p { margin-top: 6px; }
