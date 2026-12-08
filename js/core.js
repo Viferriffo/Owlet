@@ -282,16 +282,17 @@ const Sound = {
 
 /* ---- las melodías ---- */
 const SONGS = {
-  /* tono mágico de bienvenida (3 s, tempo tranquilo): celesta en re menor, un salto de quinta,
-     una nota vecina cromática que suena a hechizo (sol# → la) y un re que se queda brillando. Pieza original. */
+  /* tono mágico y alegre (3 s): un glissando de arpa hacia arriba, celesta en do mayor con el fa# lidio
+     que suena a encantamiento feliz, un sol que brilla sobre do maj7 y una lluvia de estrellitas. Pieza original. */
   vals: {
-    beat: 0.38, wet: 0.45, room: 2.4, max: 3,
+    beat: 0.36, wet: 0.4, room: 2.2, max: 3,
     parts: [
-      ['bell', 0.21, [[74, 1], [81, 1.5], [80, 0.5], [81, 1], [77, 1], [76, 0.5], [74, 3]]],
-      ['bell', 0.06, [[null, 5.75], [93, 0.3], [98, 0.3], [101, 2]]],
-      ['harp', 0.035, [[null, 1], [[62, 65], 1], [[62, 65], 0.5], [[58, 62], 1], [[61, 64], 1], [[61, 67], 1], [[62, 65, 69], 3]]],
-      ['pad', 0.014, [[[57, 62, 65], 2.5], [[58, 62, 65], 1], [[57, 61, 64], 2], [[57, 62, 65], 3]]],
-      ['bass', 0.085, [[50, 2.5], [46, 1], [45, 2], [38, 3]]],
+      ['harp', 0.045, [[60, 0.2], [64, 0.2], [67, 0.2], [72, 0.2], [76, 0.2]]],
+      ['bell', 0.2, [[null, 1], [79, 0.5], [84, 0.5], [88, 1], [86, 0.5], [88, 0.5], [90, 0.5], [91, 3]]],
+      ['box', 0.07, [[null, 5], [96, 0.25], [100, 0.25], [103, 0.25], [108, 1.5]]],
+      ['harp', 0.03, [[null, 1], [[64, 67], 1], [[64, 67], 1], [[66, 69], 1.5], [[64, 67, 71], 3]]],
+      ['pad', 0.014, [[null, 1], [[60, 64, 67], 2], [[62, 66, 69], 1.5], [[60, 64, 67, 71], 3]]],
+      ['bass', 0.08, [[48, 3], [50, 1.5], [36, 3]]],
     ],
   },
 };
