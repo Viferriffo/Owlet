@@ -221,16 +221,47 @@ const Sound = {
   beep(high) { this.tone([high ? 880 : 587.33], 0, 0.14, 0.5); if (navigator.vibrate) navigator.vibrate(60); },
 
   /* temas de bienvenida: piezas originales sintetizadas (no son copias de ninguna banda sonora) */
+  /* ulular de lechuza sintetizado: "hu… huuu" — tono que cae un poco, armónico suave, soplo de aire y un temblor al final */
+  hoot() {
+    try {
+      const ctx = this.ensure(), t0 = ctx.currentTime + 0.05;
+      const out = ctx.createGain(); out.gain.value = 0.85; out.connect(ctx.destination);
+      const verb = ctx.createConvolver(), len = ctx.sampleRate * 1.6, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+      verb.buffer = ir; const wet = ctx.createGain(); wet.gain.value = 0.3; verb.connect(wet).connect(out);
+      const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), nd = noise.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      const one = (at, dur, f0, f1, vol, quaver) => {
+        const t = t0 + at, end = t + dur;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.07);
+        g.gain.setValueAtTime(vol, end - dur * 0.35); g.gain.linearRampToValueAtTime(0, end);
+        g.connect(out); g.connect(verb);
+        /* temblor del final, como el "huuu-u-u" de una lechuza */
+        if (quaver) { const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 11; lg.gain.value = vol * 0.35; lfo.connect(lg).connect(g.gain); lfo.start(t + dur * 0.45); lfo.stop(end); }
+        [[1, 1], [2, 0.12]].forEach(([mul, k]) => {
+          const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine';
+          o.frequency.setValueAtTime(f0 * mul, t); o.frequency.exponentialRampToValueAtTime(f1 * mul, end);
+          og.gain.value = k; o.connect(og).connect(g); o.start(t); o.stop(end + 0.05);
+        });
+        const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
+        src.buffer = noise; bp.type = 'bandpass'; bp.frequency.value = f0 * 1.5; bp.Q.value = 1.2; ng.gain.value = 0.35;
+        src.connect(bp).connect(ng).connect(g); src.start(t); src.stop(end + 0.05);
+      };
+      one(0, 0.22, 430, 400, 0.32, false);
+      one(0.34, 0.62, 450, 360, 0.34, true);
+    } catch {}
+  },
   themeStop() {
     const o = this.themeOut; if (!o) return;
     const t = this.ctx.currentTime; o.gain.cancelScheduledValues(t); o.gain.setValueAtTime(o.gain.value, t); o.gain.linearRampToValueAtTime(0, t + 0.4);
     setTimeout(() => { try { o.disconnect(); } catch {} }, 600); this.themeOut = null;
   },
-  theme(id = 'vals') {
+  theme(id = 'vals', delay = 0) {
     try {
       this.themeStop();
       const song = SONGS[id] || SONGS.vals;
-      const ctx = this.ensure(), t0 = ctx.currentTime + 0.08, beat = song.beat;
+      const ctx = this.ensure(), t0 = ctx.currentTime + 0.08 + delay, beat = song.beat;
       const out = ctx.createGain(); out.gain.value = 0.9; out.connect(ctx.destination); this.themeOut = out;
       /* duración máxima: el eco se apaga suave antes del límite */
       if (song.max) { out.gain.setValueAtTime(0.9, t0 + song.max - 0.7); out.gain.linearRampToValueAtTime(0.0001, t0 + song.max); }
